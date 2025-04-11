@@ -61,7 +61,7 @@ export default function Home() {
             </div>
             <div className="flex-1">
               <img
-                src="/images/imagestogo.png"
+                src="/images/logominis.jpg"
                 alt="Illustration de la plateforme de santé"
                 className="rounded-lg shadow-lg"
               />
