@@ -53,7 +53,7 @@ export default function Home() {
                   </Button>
                 </Link>
                 <Link href="#features">
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+                  <Button size="lg" className="border-white text-white hover:bg-white/10">
                     Découvrir les fonctionnalités
                   </Button>
                 </Link>

@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -15,15 +15,26 @@ import { registerUser } from "@/lib/auth"
 import { useToast } from "@/hooks/use-toast"
 
 export default function RegisterPage() {
+  const [formType, setFormType] = useState("patient")
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    // Champs communs
     email: "",
     password: "",
     confirmPassword: "",
-    role: "patient",
     phoneNumber: "",
+    
+    // Champs pour patient/médecin/secrétaire
+    firstName: "",
+    lastName: "",
+    
+    // Champs pour hôpital
+    name: "",
+    address: "",
+    website: "",
+    type: "public",
+    status: "active",
   })
+  
   const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
@@ -33,8 +44,30 @@ export default function RegisterPage() {
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleRoleChange = (value: string) => {
-    setFormData((prev) => ({ ...prev, role: value }))
+  const handleSelectChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleFormTypeChange = (value: string) => {
+    setFormType(value)
+    
+    // Réinitialiser certains champs selon le type de formulaire
+    if (value === "hospital") {
+      setFormData(prev => ({
+        ...prev,
+        firstName: "",
+        lastName: "",
+      }))
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        name: "",
+        address: "",
+        website: "",
+        type: "public",
+        status: "active",
+      }))
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -52,7 +85,13 @@ export default function RegisterPage() {
     }
 
     try {
-      const success = await registerUser(formData)
+      // Préparer les données à envoyer selon le type de formulaire
+      const dataToSubmit: any = {
+        ...formData,
+        role: formType,
+      }
+      
+      const success = await registerUser(dataToSubmit)
 
       if (success) {
         toast({
@@ -97,19 +136,75 @@ export default function RegisterPage() {
           <CardDescription className="text-center">
             Remplissez le formulaire ci-dessous pour créer votre compte
           </CardDescription>
+          
+          <div className="pt-4">
+            <Label htmlFor="formType" className="mb-2 block">Type de compte</Label>
+            <Select value={formType} onValueChange={handleFormTypeChange}>
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionnez un type de compte" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="patient">Patient</SelectItem>
+                <SelectItem value="doctor">Médecin</SelectItem>
+                <SelectItem value="secretary">Secrétaire</SelectItem>
+                <SelectItem value="hospital">Hôpital</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
+        
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="firstName">Prénom</Label>
-                <Input id="firstName" name="firstName" value={formData.firstName} onChange={handleChange} required />
+            {formType === "hospital" ? (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nom de l'hôpital</Label>
+                  <Input id="name" name="name" value={formData.name} onChange={handleChange} required />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="address">Adresse</Label>
+                  <Input id="address" name="address" value={formData.address} onChange={handleChange} required />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="type">Type d'hôpital</Label>
+                  <Select value={formData.type} onValueChange={(value) => handleSelectChange("type", value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionnez le type d'hôpital" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="public">Public</SelectItem>
+                      <SelectItem value="private">Privé</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="website">Site web</Label>
+                  <Input 
+                    id="website" 
+                    name="website" 
+                    type="url" 
+                    placeholder="https://www.example.com"
+                    value={formData.website} 
+                    onChange={handleChange} 
+                    required 
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="firstName">Prénom</Label>
+                  <Input id="firstName" name="firstName" value={formData.firstName} onChange={handleChange} required />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lastName">Nom</Label>
+                  <Input id="lastName" name="lastName" value={formData.lastName} onChange={handleChange} required />
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="lastName">Nom</Label>
-                <Input id="lastName" name="lastName" value={formData.lastName} onChange={handleChange} required />
-              </div>
-            </div>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
@@ -135,21 +230,6 @@ export default function RegisterPage() {
                 onChange={handleChange}
                 required
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="role">Type de compte</Label>
-              <Select value={formData.role} onValueChange={handleRoleChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sélectionnez un type de compte" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="patient">Patient</SelectItem>
-                  <SelectItem value="doctor">Médecin</SelectItem>
-                  <SelectItem value="secretary">Secrétaire</SelectItem>
-                  <SelectItem value="admin">Administrateur</SelectItem>
-                </SelectContent>
-              </Select>
             </div>
 
             <div className="space-y-2">
