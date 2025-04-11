@@ -106,7 +106,7 @@ export default function PatientsPage() {
         )}
       </div>
 
-      <div className="flex flex-col md:flex-row gap-4 items-start md:items-center">
+      <div className="flex flex-col  gap-4 w-full">
         <div className="relative flex-1">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
@@ -122,10 +122,7 @@ export default function PatientsPage() {
             <TabsTrigger value="all">Tous</TabsTrigger>
             <TabsTrigger value="recent">Récents</TabsTrigger>
           </TabsList>
-        </Tabs>
-      </div>
-
-      <TabsContent value="all" className="space-y-4 mt-0">
+          <TabsContent value="all" className="space-y-4 mt-0">
         {filteredPatients.length > 0 ? (
           <Card>
             <CardContent className="p-0">
@@ -301,6 +298,10 @@ export default function PatientsPage() {
         )}
       </TabsContent>
 
+        </Tabs>
+      </div>
+
+     
       {/* Add Patient Dialog */}
       <Dialog open={showAddPatientDialog} onOpenChange={setShowAddPatientDialog}>
         <DialogContent className="sm:max-w-[500px]">
