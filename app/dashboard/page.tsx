@@ -12,6 +12,7 @@ import { useTransitionRefresh } from "@/hooks/use-transition-refresh"
 
 export default function DashboardPage() {
   const [userRole, setUserRole] = useState<string | null>(null)
+  console.log("the role ", userRole)
   const [stats, setStats] = useState({
     appointments: 0,
     medications: 0,

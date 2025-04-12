@@ -51,11 +51,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   ]
 
   // Ajouter des éléments de navigation spécifiques au rôle
-  if (userRole === "admin" || userRole === "doctor" || userRole === "secretary") {
+  if (userRole === "hospital" || userRole === "doctor" || userRole === "secretary") {
     navigation.push({ name: "Patients", href: "/dashboard/patients", icon: Users })
   }
 
-  if (userRole === "admin" || userRole === "doctor" || userRole === "secretary") {
+  if (userRole === "hospital" || userRole === "doctor" || userRole === "secretary") {
     navigation.push({ name: "Dons de sang", href: "/dashboard/blood-donation", icon: DropletIcon })
   }
 
