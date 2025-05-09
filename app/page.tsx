@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-slate-50">
       {/* Header avec nouvelle palette */}
-      <header className="bg-indigo-900 text-white sticky top-0 z-10">
+      <header className="bg-indigo-900 text-white ">
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-2">
             <HeartPulse className="h-6 w-6 text-orange-400" />
@@ -487,7 +487,7 @@ export default function Home() {
       </footer>
       
       {/* Assistant IA */}
-      [<HealthAssistant />]
+      <HealthAssistant />
     </div>
   )
 }
